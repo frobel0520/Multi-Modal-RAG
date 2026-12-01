@@ -59,3 +59,19 @@
 - 整合後 `npm run ci` 通過 56 項測試。npm 稽核未回報已知漏洞。正式系統效能、正式登入及手機實機待驗。
 - 2026-11-24 本機效能。Windows、Intel Core i7-12700KF、Node 24.22.1、Edge 158、15 筆真實資料。從送出按鈕操作開始量到瀏覽器取得 API 結果，含 OCR。冷啟動首筆為文字 81.9 ms、截圖 3,219.0 ms。暖程序每模式 17 筆，文字 p50 1,030.5 ms、p95 1,950.3 ms，截圖 p50 3,102.0 ms、p95 4,192.8 ms。測試攔截外部流量，瀏覽器 HTTP 快取停用。
 - 本機伺服器從接收請求到取得回覆，文字 22 筆 p50 1.0 ms、p95 1.5 ms，截圖證據 21 筆 p50 1.0 ms、p95 2.0 ms。後者不包含 OCR。本機量測與正式環境效能分開記錄。
+
+## 第一階段離線驗收（2026-12-01）
+
+以 `main` 的 `b6e8e11` 與 `2026-11-24` 固定快照複驗。[資料與圖表 #21](https://github.com/frobel0520/Multi-Modal-RAG/pull/21)、[問答 #23](https://github.com/frobel0520/Multi-Modal-RAG/pull/23)、[離線評測 #29](https://github.com/frobel0520/Multi-Modal-RAG/pull/29) 均已合併。
+
+| 驗收 | 本次結果 |
+| --- | --- |
+| 來源、口徑與年度值 | 以兩份官方現行 CSV 逐筆獨立重算，15／15 筆符合快照。北捷五年各有 12 個不同月份，合成缺月與重複月份資料均被拒絕。 |
+| 固定快照與離線圖表 | 用 `python scripts/build-rail-corpus.py --snapshot data/rail/passengers.json --output-dir artifacts/rail` 生成 3 張 HTML 圖表、15 筆資料列，包含統計口徑、單位、來源與授權。Linux 本機讀取快照並生成 HTML 100 次，暖程序 p50 0.049 ms、p95 0.114 ms。 |
+| 鐵道問答 HTTP 評測 | `npm test -- --silent=false tests/rail/evaluation.test.ts` 跑完 22 題。文字 6／6、OCR 文字 fixture 4／4、引用 11／11、拒答 12／12。 |
+| 瀏覽器 OCR | 本機 Chromium 154、390 px 視窗。以實際 SVG 圖表截成 PNG，臺鐵、北捷、高鐵三張圖都經建置版 SPA、瀏覽器 OCR、真實 `handleRequest` 與同源引用驗證通過。登入與 KV 使用合成 fixture。請求只包含辨識後的證據欄位，共 0 筆站外請求、0 個 CSP 違規或頁面錯誤。 |
+| 專案檢查 | `npm run ci` 通過 57 項測試。建置後的 Pages 標頭檢查通過，`npm audit --audit-level=high` 回報 0 漏洞。 |
+
+本次臺北市鐵路 CSV 的 SHA-256 符合來源清單，北捷 CSV 的 SHA-256 已變更。雖然本次重算的年度值一致，原始 CSV 匯入仍按設計拒絕雜湊不符。完整重建原版需要兩份符合清單的原始位元組。此次沿用已提交的固定快照與 SHA-256。
+
+第一階段的資料、離線圖表及問答驗收完成。Recall@5 維持 `not_scored`，因為查詢直接比對固定紀錄。正式登入、跨 isolate 限流、真機、正式安全與效能驗收隨 [T10](https://github.com/frobel0520/Multi-Modal-RAG/issues/10) 暫緩。
