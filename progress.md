@@ -1,21 +1,20 @@
 # Progress
 
 ## 現況
-- **`main` 分支**：`a1b1805`（PR #19 已合併，切換為 Cloudflare Pages + Pages Functions）。
-- **正式部署**：既有 run `44858853223` 停在必要憑證檢查，切換版尚未取得上線證據（目標網址：`https://multi-modal-rag.pages.dev`）。
-- **Harbor 納管**：`DeploymentHandbook.md` 與 `progress.md` 已同步；待部署後更新為 `pages.dev` 並於 Harbor 主控台 D1 新增記錄
+- **`main` 分支**：已整合 PR #27／#28 的工作階段、查詢限制與 KV 限流修正，以及 PR #29 的鐵道問答離線評測。
+- **正式部署**：Owner 於 2026-11-28 決定暫時不上線。已移除 `main` 推送的自動部署觸發，保留 CI。若日後恢復上線，由 Owner 從 `main` 手動啟動 Pages 部署。
+- **Harbor 納管**：保留專案追蹤。公開網址與線上探測待 Owner 決定恢復部署且完成發布後再設定。
 
 ## 進行中與下一步
-1. **T08**（Issue #6）：實作同源前端 SPA（Google 登入頁、文字＋拖拉／貼上截圖提問、原頁證據放大檢視器與 CSP `_headers`）。
-2. **T03 / T04**（Issue #7 / #9）：建立 3 家公開 ESG 報告來源清單與 `colab-bridge` 離線索引腳本，於 Colab GPU 執行建索引。
-3. **T09 / T10**（Issue #8 / #10）：[離線評測計分器與合成驗證](docs/evidence/eval-report.md) 可重跑，正式題庫和評測仍待語料與同版索引。Pages 正式部署、資安與 p50/p95 效能驗收待完成。T10 的 23 項本機測試與建置產物標頭檢查通過，見 [Pages 離線預檢](docs/evidence/mvp-release-gate.md)。
+- [x] **CR-001 第一階段離線驗收**（[Issue #20](https://github.com/frobel0520/Multi-Modal-RAG/issues/20)）：15 筆快照值及三張離線圖表核對通過。22 題 HTTP 評測與三種真實圖表的本機瀏覽器 OCR 通過。北捷下載內容已變更，固定快照沿用原版。[離線驗收紀錄](docs/05-cr-001-rail-statistics.md#第一階段離線驗收2026-12-01)
+- T08（#6）已完成；原 ESG 語料的 T03／T04／T09（#7／#9／#8）已於 2026-11-25 由 Owner 取消。[ESG 離線計分器的合成驗證](docs/evidence/eval-report.md)保留為歷史證據，正式 ESG 評測維持未評分。
+
+## 暫緩
+- **T10**（[Issue #10](https://github.com/frobel0520/Multi-Modal-RAG/issues/10)）：Cloudflare Pages 正式部署、線上資安檢查與 p50／p95 效能驗收暫緩，等 Owner 決定恢復後再排程。既有本機測試與建置產物標頭檢查見 [Pages 離線預檢](docs/evidence/mvp-release-gate.md)。
 
 ## 擁有者事前準備（部署與真實整合前必要操作）
-- [ ] 建立 Supabase 免費專案（啟用 `pgvector`、套用 `migrations/0001_init.sql`、建立公開唯讀 `esg-pages` Storage bucket）
-- [ ] 建立 Google Cloud OAuth 2.0 Web Client（授權重新導向 URI 設為本機與正式 Worker 網址）
-- [ ] 申請 Google AI Studio Gemini API Key（確認未啟用計費／未綁卡）
-- [ ] 設定 GitHub Actions Secrets（`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`）與 Worker Secrets（`wrangler secret put`）
+- 雲端帳號與金鑰（Supabase、Google OAuth Client、Gemini API Key、GitHub／Worker Secrets）：2026-11-25 Owner 決定短期不做，任務已取消；需要時再重開。
 
 ## 已知限制與待辦
-- 目前 18 項測試皆為離線 fake/fixture 測試；真實 Supabase、Google OAuth、Workers AI 與 Gemini API 整合皆為「待驗收」。
-- MVP 僅支援單一 Owner 白名單登入與預設精選企業 ESG 報告庫，不開放使用者持久化上傳 PDF。
+- 鐵道問答無 Supabase、Workers AI 或 Gemini 執行依賴。正式登入、跨 isolate 限流、真機與正式效能留待 T10。
+- 沿用 Owner 白名單；鐵道截圖由瀏覽器本機處理，API 接收可核對的圖表代碼與數值。
